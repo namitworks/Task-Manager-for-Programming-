@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskForge — Team Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/kanban.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <!-- ░░ HEADER ░░ -->
+  <header class="app-header" id="app-header">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">TaskForge</span>
+      <span class="logo-version">v2.0</span>
+    </div>
+    <div class="header-center">
+      <div class="global-search">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="global-search" placeholder="Search tasks… (Ctrl+K)" autocomplete="off" />
+        <kbd class="kbd">⌘K</kbd>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="stat-chip"><span id="hdr-total">0</span> tasks</div>
+      <div class="stat-chip success"><span id="hdr-done">0</span> done</div>
+      <button class="btn btn-primary" id="new-task-btn" onclick="TaskUI.openModal()">
+        <span>＋</span> New Task
+      </button>
+    </div>
+  </header>
+
+  <!-- ░░ APP SHELL ░░ -->
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">Views</p>
+          <button class="sidebar-btn active" data-filter="all" onclick="TaskUI.setFilter('all',this)">
+            <span class="s-icon">▦</span> All Tasks
+            <span class="s-count" id="cnt-all">0</span>
+          </button>
+          <button class="sidebar-btn" data-filter="todo" onclick="TaskUI.setFilter('todo',this)">
+            <span class="s-icon todo-dot"></span> To Do
+            <span class="s-count" id="cnt-todo">0</span>
+          </button>
+          <button class="sidebar-btn" data-filter="inprogress" onclick="TaskUI.setFilter('inprogress',this)">
+            <span class="s-icon inprogress-dot"></span> In Progress
+            <span class="s-count" id="cnt-inprogress">0</span>
+          </button>
+          <button class="sidebar-btn" data-filter="done" onclick="TaskUI.setFilter('done',this)">
+            <span class="s-icon done-dot"></span> Done
+            <span class="s-count" id="cnt-done">0</span>
+          </button>
+        </section>
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">Priority</p>
+          <button class="sidebar-btn" data-filter="high" onclick="TaskUI.setFilter('high',this)">
+            <span class="s-icon">🔴</span> High
+            <span class="s-count" id="cnt-high">0</span>
+          </button>
+          <button class="sidebar-btn" data-filter="medium" onclick="TaskUI.setFilter('medium',this)">
+            <span class="s-icon">🟠</span> Medium
+            <span class="s-count" id="cnt-medium">0</span>
+          </button>
+          <button class="sidebar-btn" data-filter="low" onclick="TaskUI.setFilter('low',this)">
+            <span class="s-icon">🟢</span> Low
+            <span class="s-count" id="cnt-low">0</span>
+          </button>
+        </section>
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">Tags</p>
+          <div class="tag-filter-list" id="tag-filter-list"></div>
+        </section>
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">Team</p>
+          <div class="member-list" id="member-list"></div>
+        </section>
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">Stats</p>
+          <div class="mini-stats" id="mini-stats"></div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content" id="main-content">
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="page-title">All Tasks</h1>
+          <p class="page-sub" id="page-sub">Manage and track your team's work</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="TaskUI.toggleView()" id="view-toggle-btn">⊞ Board</button>
+          <button class="btn btn-ghost" onclick="TaskUI.clearDone()">🗑 Clear Done</button>
+        </div>
+      </div>
+
+      <!-- PROGRESS BANNER -->
+      <div class="progress-banner" id="progress-banner">
+        <div class="prog-item">
+          <span class="prog-num" id="prog-done">0</span>
+          <span class="prog-label">Completed</span>
+        </div>
+        <div class="prog-divider"></div>
+        <div class="prog-item">
+          <span class="prog-num inprog" id="prog-inprogress">0</span>
+          <span class="prog-label">In Progress</span>
+        </div>
+        <div class="prog-divider"></div>
+        <div class="prog-item">
+          <span class="prog-num todo" id="prog-todo">0</span>
+          <span class="prog-label">To Do</span>
+        </div>
+        <div class="prog-track-wrap">
+          <div class="prog-pct-label" id="prog-pct">0%</div>
+          <div class="prog-track">
+            <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar" id="filter-bar">
+        <div class="filter-chips">
+          <button class="chip active" data-pri="all" onclick="TaskUI.setPriority('all',this)">All</button>
+          <button class="chip" data-pri="high" onclick="TaskUI.setPriority('high',this)">🔴 High</button>
+          <button class="chip" data-pri="medium" onclick="TaskUI.setPriority('medium',this)">🟠 Medium</button>
+          <button class="chip" data-pri="low" onclick="TaskUI.setPriority('low',this)">🟢 Low</button>
+        </div>
+        <div class="sort-wrap">
+          <label class="sort-label">Sort:</label>
+          <select class="sort-select" id="sort-select" onchange="TaskUI.renderAll()">
+            <option value="created">Created</option>
+            <option value="due">Due Date</option>
+            <option value="priority">Priority</option>
+            <option value="title">Title</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KANBAN BOARD -->
+      <div class="kanban-board" id="kanban-board">
+        <div class="kanban-col" id="col-todo"
+             ondragover="DragDrop.over(event,'todo')"
+             ondrop="DragDrop.drop(event,'todo')"
+             ondragleave="DragDrop.leave(event)">
+          <div class="col-header">
+            <div class="col-title">
+              <span class="col-dot dot-todo"></span> TO DO
+            </div>
+            <span class="col-count" id="col-cnt-todo">0</span>
+          </div>
+          <div class="col-body" id="body-todo"></div>
+        </div>
+
+        <div class="kanban-col" id="col-inprogress"
+             ondragover="DragDrop.over(event,'inprogress')"
+             ondrop="DragDrop.drop(event,'inprogress')"
+             ondragleave="DragDrop.leave(event)">
+          <div class="col-header">
+            <div class="col-title">
+              <span class="col-dot dot-inprogress"></span> IN PROGRESS
+            </div>
+            <span class="col-count" id="col-cnt-inprogress">0</span>
+          </div>
+          <div class="col-body" id="body-inprogress"></div>
+        </div>
+
+        <div class="kanban-col" id="col-done"
+             ondragover="DragDrop.over(event,'done')"
+             ondrop="DragDrop.drop(event,'done')"
+             ondragleave="DragDrop.leave(event)">
+          <div class="col-header">
+            <div class="col-title">
+              <span class="col-dot dot-done"></span> DONE
+            </div>
+            <span class="col-count" id="col-cnt-done">0</span>
+          </div>
+          <div class="col-body" id="body-done"></div>
+        </div>
+      </div>
+
+      <!-- LIST VIEW (hidden by default) -->
+      <div class="list-view hidden" id="list-view">
+        <table class="task-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Assignee</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Tag</th>
+              <th>Due</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="list-body"></tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ░░ TASK MODAL ░░ -->
+  <div class="modal-overlay" id="modal-overlay" onclick="TaskUI.closeModalOnBg(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-heading">New Task</h2>
+        <button class="close-btn" onclick="TaskUI.closeModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="f-title">Title <span class="required">*</span></label>
+          <input class="form-input" id="f-title" type="text" placeholder="What needs to be done?" />
+          <span class="field-error" id="err-title"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-desc">Description</label>
+          <textarea class="form-textarea" id="f-desc" placeholder="Add details, context, links…"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="f-assignee">Assignee</label>
+            <select class="form-select" id="f-assignee"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-status">Status</label>
+            <select class="form-select" id="f-status">
+              <option value="todo">To Do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="f-priority">Priority</label>
+            <select class="form-select" id="f-priority">
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-tag">Tag</label>
+            <select class="form-select" id="f-tag">
+              <option value="dev">Dev</option>
+              <option value="design">Design</option>
+              <option value="qa">QA</option>
+              <option value="bug">Bug</option>
+              <option value="feature">Feature</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="f-due">Due Date</label>
+            <input class="form-input" id="f-due" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-estimate">Estimate (hrs)</label>
+            <input class="form-input" id="f-estimate" type="number" min="0" step="0.5" placeholder="e.g. 4" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="TaskUI.closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="modal-save-btn" onclick="TaskUI.saveTask()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ TASK DETAIL PANEL ░░ -->
+  <div class="detail-overlay" id="detail-overlay" onclick="TaskUI.closeDetailOnBg(event)">
+    <div class="detail-panel" id="detail-panel"></div>
+  </div>
+
+  <!-- ░░ TOAST ░░ -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ░░ SCRIPTS ░░ -->
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/drag.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

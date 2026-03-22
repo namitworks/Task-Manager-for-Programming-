@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════
+   DESIGN TOKENS — taskforge/css/variables.css
+═══════════════════════════════════════ */
+:root {
+  /* ── Palette ── */
+  --bg:        #0b0c0e;
+  --surface:   #13151a;
+  --surface2:  #1a1c23;
+  --surface3:  #21242d;
+  --border:    #272a33;
+  --border2:   #32363f;
+
+  --accent:    #f0c040;
+  --accent-dim:#f0c04022;
+  --accent2:   #3b82f6;
+  --danger:    #ef4444;
+  --success:   #22c55e;
+  --warning:   #f97316;
+  --info:      #06b6d4;
+
+  --text:      #e8eaf0;
+  --text2:     #9ca3af;
+  --muted:     #4b5563;
+
+  /* ── Typography ── */
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* ── Spacing ── */
+  --gap-xs:  4px;
+  --gap-sm:  8px;
+  --gap-md:  16px;
+  --gap-lg:  24px;
+  --gap-xl:  32px;
+  --gap-2xl: 48px;
+
+  /* ── Radius ── */
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  14px;
+  --r-xl:  20px;
+  --r-full: 9999px;
+
+  /* ── Shadows ── */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 6px 20px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
+
+  /* ── Transitions ── */
+  --t-fast:   0.12s ease;
+  --t-normal: 0.22s ease;
+  --t-slow:   0.4s cubic-bezier(0.4,0,0.2,1);
+
+  /* ── Layout ── */
+  --sidebar-w: 270px;
+  --header-h:  62px;
+}
+
+/* Priority colours as standalone vars for use in JS */
+[data-priority="high"]   { --pri-color: var(--danger);  }
+[data-priority="medium"] { --pri-color: var(--warning); }
+[data-priority="low"]    { --pri-color: var(--success); }
